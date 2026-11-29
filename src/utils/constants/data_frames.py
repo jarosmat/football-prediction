@@ -21,3 +21,20 @@ class Column(StrEnum):
     FTHG = 'FTHG'
     FTAG = 'FTAG'
     FTR = 'FTR'
+
+def valid_column(res: str) -> bool:
+    """
+    Checks whether `str` value is valid Column representation
+
+    Parameters:
+        res (str): value to check
+
+    Returns:
+        bool: True if the representation is valid, False otherwise
+    """
+    try:
+        Column(res)
+        return True
+    except ValueError:
+        return False
+
