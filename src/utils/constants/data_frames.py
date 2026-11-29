@@ -13,6 +13,10 @@ class Column(StrEnum):
         FTHG: Full time home goals
         FTAG: Full time away goals
         FTR: Full time result (specified in football-data.co.uk convention (H - home win, D - draw, A - away won)
+        PH: Predicted probability of home team winning
+        PD: Predicted probability of draw
+        PA: Predicted probability of away team winning
+        PRED: Predicted result (specified in football-data.co.uk convention (H - home win, D - draw, A - away won)
     """
 
     LEAGUE = 'Div'
