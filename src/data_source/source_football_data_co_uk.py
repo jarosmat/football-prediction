@@ -4,6 +4,8 @@ import os.path
 import numpy as np
 import pandas as pd
 
+from utils.constants.data_frames import Column
+
 
 def _build_url(league: str, season: int) -> str:
     """
@@ -20,14 +22,14 @@ def _build_url(league: str, season: int) -> str:
     return str(f"https://football-data.co.uk/mmz4281/{season}/{league}.csv")
 
 
-def _get_league_season(league: str, season: int, columns: list[str], include_season: bool) -> pd.DataFrame:
+def _get_league_season(league: str, season: int, columns: list[Column], include_season: bool) -> pd.DataFrame:
     """
     Downloads specified data about league from season.
 
     Args:
         league (str): League to download the data for.
         season (int): Season of league to download.
-        columns (list[str]): What columns to include in the resulting DataFrame.
+        columns (Column): What columns to include in the resulting DataFrame.
         include_season (bool): If the season should be included as a column of the DataFrame.
 
     Returns:
@@ -41,12 +43,12 @@ def _get_league_season(league: str, season: int, columns: list[str], include_sea
         raise ValueError("Invalid columns specified")
 
     if include_season:
-        df['Season'] = season
+        df[Column.SEASON] = season
 
     return df
 
 
-def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: list[str], include_season: bool = True):
+def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: list[Column], include_season: bool = True):
     """
     Fetches specified columns about leagues in seasons from football-data.co.uk and saves the data into file.
 
@@ -54,7 +56,7 @@ def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: 
         leagues (list[str]): Leagues to fetch the data about.
         seasons (list[int]): Seasons of the leagues to fetch the data about.
         file_path (str): Where to save the downloaded data.
-        columns (list[str]): What columns to include in the resulting DataFrame.
+        columns (list[Column]): What columns to include in the resulting DataFrame.
         include_season (bool): If the season should be included as a column of the DataFrame.
     """
     data_frame_iterable = (_get_league_season(league, season, columns, include_season) for league, season in
@@ -62,7 +64,7 @@ def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: 
     pd.concat(data_frame_iterable).to_csv(file_path, index=False)
 
 
-def download_data(leagues: list[str], seasons: list[int], columns: list[str] | None = None,
+def download_data(leagues: list[str], seasons: list[int], columns: list[Column] | None = None,
                   file_path: str = "football-data-co.csv",
                   force_download: bool = False,
                   include_season: bool = True) -> pd.DataFrame:
@@ -75,7 +77,7 @@ def download_data(leagues: list[str], seasons: list[int], columns: list[str] | N
         leagues (list[str]): Leagues to fetch the data about.
         seasons (list[int]): Seasons of the leagues to fetch the data about.
         file_path (str): Where to save the downloaded data.
-        columns (list[str]): What columns to include in the resulting DataFrame.
+        columns (list[Column]): What columns to include in the resulting DataFrame.
         force_download (bool): If set to True data is downloaded even if the csv file containing specified data exists.
         include_season (bool): If the season should be included as a column of the DataFrame.
 
@@ -84,7 +86,7 @@ def download_data(leagues: list[str], seasons: list[int], columns: list[str] | N
 
     """
     if columns is None:
-        columns = ['Div', 'Date', 'HomeTeam', 'AwayTeam', 'FTHG', 'FTAG', 'FTR']
+        columns = [Column.LEAGUE, Column.DATE, Column.HT, Column.AT, Column.FTHG, Column.FTAG, Column.FTR]
 
     if not os.path.isfile(file_path) or force_download:
         fetch_data(leagues, seasons, file_path, columns, include_season)
