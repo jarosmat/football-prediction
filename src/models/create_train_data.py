@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 import data_source.source_football_data_co_uk as fd
-from utils.constants.general import convert_res_val, convert_res_val_target, MatchRes
+from utils.constants.general import convert_res_val, convert_res_val_target, MatchRes, valid_match_res
 
 
 class MatchesIterator:
@@ -43,17 +43,14 @@ class MatchesIterator:
 
     def __next__(self) -> tuple[np.ndarray, np.float64 | int]:
         div, date, ht, at, ftr = self.df[self.columns].iloc[self.i]
-        while True:
-            try:
-                ftr_e = MatchRes(ftr)
-                break
-            except ValueError:
-                print(f"Invalid Value of MatchRes enum: {ftr}")
+        while not valid_match_res(ftr):
+            print(f"Invalid Value of MatchRes enum: {ftr}")
 
-                self.i += self.update
+            self.i += self.update
 
-                if self.i < 0 or self.i >= len(self.df):
-                    raise StopIteration
+            if self.i < 0 or self.i >= len(self.df):
+                raise StopIteration
+        ftr_e = MatchRes(ftr)
 
         if ht not in self.team_deque_dict:
             self.team_deque_dict[ht] = deque([-1 for _ in range(self.window)])

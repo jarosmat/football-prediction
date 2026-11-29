@@ -6,6 +6,22 @@ class MatchRes(StrEnum):
     DRAW = 'D'
     AWIN = 'A'
 
+def valid_match_res(res: str) -> bool:
+    """
+    Checks whether `str` value is valid MatchRes representation
+
+    Parameters:
+        res (str): value to check
+
+    Returns:
+        bool: True if the representation is valid, False otherwise
+    """
+    try:
+        MatchRes(res)
+        return True
+    except ValueError:
+        return False
+
 
 def convert_res_val(home: bool, res: MatchRes) -> int:
     """

@@ -10,7 +10,7 @@ import sklearn
 from data_source.source_upcoming_matches import get_matches_played_today
 from data_source.team_names import to_football_data
 from datetime import date
-from utils.constants.general import MatchRes, convert_res_val_target
+from utils.constants.general import MatchRes, convert_res_val_target, valid_match_res
 
 
 RESULT_COL = "Result"
@@ -141,14 +141,13 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
     for d, frame in dfs.items():
         if RESULT_COL in frame.columns:
             for r, p_home, p_draw, p_away in zip(frame[RESULT_COL].to_numpy() , frame["p_home"].to_numpy(dtype=np.float64) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
-                try:
+                if valid_match_res(r) :
                     enum_val = MatchRes(r)
                     true.append(convert_res_val_target(enum_val))
-                except ValueError:
-                    print(f"Invalid Value of MatchRes enum:: {r}")
-
-                distr = [p_home, p_draw, p_away]
-                pred_proba.append(distr)
+                    distr = [p_home, p_draw, p_away]
+                    pred_proba.append(distr)
+                else:
+                    print(f"Invalid value of MatchRes enum: {r}")
 
     if pred_proba and true:
         log_los = sklearn.metrics.log_loss(true, pred_proba, labels=[convert_res_val_target(res) for res in MatchRes])
