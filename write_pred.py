@@ -140,8 +140,12 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
 
     for d, frame in dfs.items():
         if RESULT_COL in frame.columns:
-            for r, p_home, p_draw, p_away in zip(frame["Result"].to_numpy() , frame["p_home"].to_numpy(dtype=np.float65) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
-                true.append(convert_res_val_target(r))
+            for r, p_home, p_draw, p_away in zip(frame[RESULT_COL].to_numpy() , frame["p_home"].to_numpy(dtype=np.float64) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
+                try:
+                    enum_val = MatchRes(r)
+                    true.append(convert_res_val_target(enum_val))
+                except ValueError:
+                    print(f"Invalid Value of MatchRes enum:: {r}")
 
                 distr = [p_home, p_draw, p_away]
                 pred_proba.append(distr)
