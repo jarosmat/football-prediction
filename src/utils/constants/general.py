@@ -2,6 +2,14 @@ from enum import StrEnum
 
 
 class MatchRes(StrEnum):
+    """
+    Enum for representing match result, uses same values as football-data.co.uk
+
+    Attributes:
+          HWIN: Home team won
+          DRAW: Draw
+          AWIN: Away team won
+    """
     HWIN = 'H'
     DRAW = 'D'
     AWIN = 'A'
