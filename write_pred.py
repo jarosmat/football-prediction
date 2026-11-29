@@ -10,6 +10,8 @@ import sklearn
 from data_source.source_upcoming_matches import get_matches_played_today
 from data_source.team_names import to_football_data
 from datetime import date
+from utils.constants.general import MatchRes, convert_res_val_target
+
 
 RESULT_COL = "Result"
 
@@ -113,11 +115,11 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
                     home_score = int(match.get("home_score"))
                     away_score = int(match.get("away_score"))
                     if home_score < away_score:
-                        res = 'A'
+                        res = MatchRes.AWIN
                     elif home_score > away_score:
-                        res = 'H'
+                        res = MatchRes.HWIN
                     else:
-                        res = 'D'
+                        res = MatchRes.DRAW
                 except ValueError:
                     results[home_team] = "Unknown"
                     continue
@@ -138,13 +140,8 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
 
     for d, frame in dfs.items():
         if RESULT_COL in frame.columns:
-            for r, p_home, p_draw, p_away in zip(frame["Result"].to_numpy() , frame["p_home"].to_numpy(dtype=np.float64) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
-                if r == 'H':
-                    true.append(0)
-                elif r == 'D':
-                    true.append(1)
-                else:
-                    true.append(2)
+            for r, p_home, p_draw, p_away in zip(frame["Result"].to_numpy() , frame["p_home"].to_numpy(dtype=np.float65) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
+                true.append(convert_res_val_target(r))
 
                 distr = [p_home, p_draw, p_away]
                 pred_proba.append(distr)
