@@ -13,6 +13,7 @@ import utils.converters.teams as team_names
 import window_model
 from utils.constants.general import convert_target_res_val
 from utils.constants.data_frames import Column
+from utils.converters.leagues import to_football_data
 
 """
 Module Runs inference on WindowModels. Run --help to see arguments.
@@ -22,7 +23,6 @@ Attributes:
     CURRENT_SEASON (int): Specifies the current season.
 """
 
-API_TO_FD_LEAGUE = {"epl": "E0"}
 CURRENT_SEASON = 2627
 
 
@@ -84,7 +84,7 @@ def main(args: argparse.Namespace):
     fixtures[Column.HT] = fixtures[Column.HT].map(team_names.to_football_data)
     fixtures[Column.AT] = fixtures[Column.AT].map(team_names.to_football_data)
 
-    fd_leagues = [API_TO_FD_LEAGUE.get(league, league) for league in args.leagues]
+    fd_leagues = [to_football_data(league) for league in args.leagues]
     windows = create_train_data.create_windows_for_fixtures(fd_leagues, args.season, fixtures, model.window_size)
 
     keys = list(windows)
