@@ -11,6 +11,7 @@ from data_source.source_upcoming_matches import get_matches_played_today
 from data_source.team_names import to_football_data
 from datetime import date
 from utils.constants.general import MatchRes, convert_res_val_target, valid_match_res
+from utils.constants.data_frames import Column
 
 
 RESULT_COL = "Result"
@@ -126,7 +127,7 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
                 results[home_team] = res
 
             col_vals = []
-            for home in frame["HomeTeam"]:
+            for home in frame[Column.HT]:
                 if home in results:
                     col_vals.append(results[home])
                 else:
@@ -195,7 +196,7 @@ def main(args: argparse.Namespace):
     if not isinstance(df, pd.DataFrame):
        raise SystemExit("Valid CSV file needed.")
 
-    day = str(df["Date"].iloc[0])
+    day = str(df[Column.DATE].iloc[0])
     update_predictions_md(args.dest, day, df, args.accuracy, args.api_key)
     print(f"predictions for {day} written to {args.dest}")
 
