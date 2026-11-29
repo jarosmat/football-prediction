@@ -10,7 +10,7 @@ def convert_res_val(home: bool, res: MatchRes) -> int:
     """
     Parameters:
         home (bool): whether the team was playing home
-        res (Literal['H', 'D', 'A']): literal from football-data.co.uk specifying who won
+        res (MatchRes): Match result enum
 
     Returns:
         int: 0 the team won, 1 draw, 2 the team lost
@@ -34,7 +34,7 @@ def convert_res_val(home: bool, res: MatchRes) -> int:
 def convert_res_val_target(res: MatchRes) -> int:
     """
     Parameters:
-        res (Literal[HWIN, DRAW, AWIN]): result of a match
+        res (MatchRes): Match result enum
 
     Returns:
         int: 0 if home won, 1 if drawn, 2 if away won
