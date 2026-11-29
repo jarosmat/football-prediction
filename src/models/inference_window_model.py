@@ -9,17 +9,16 @@ import pandas as pd
 
 import create_train_data
 import data_source.source_upcoming_matches as upcoming
-import utils.converters.teams as team_names
+import utils.converters.leagues as leagues
+import utils.converters.teams as teams
 import window_model
 from utils.constants.general import convert_target_res_val
 from utils.constants.data_frames import Column
-from utils.converters.leagues import to_football_data
 
 """
 Module Runs inference on WindowModels. Run --help to see arguments.
 
 Attributes:
-    API_TO_FD_LEAGUE (dict[str,str]): Translates the API Ninjas league name and football-data.co.uk league name.
     CURRENT_SEASON (int): Specifies the current season.
 """
 
@@ -81,10 +80,10 @@ def main(args: argparse.Namespace):
         print("no matches today")
         return
 
-    fixtures[Column.HT] = fixtures[Column.HT].map(team_names.to_football_data)
-    fixtures[Column.AT] = fixtures[Column.AT].map(team_names.to_football_data)
+    fixtures[Column.HT] = fixtures[Column.HT].map(teams.to_football_data)
+    fixtures[Column.AT] = fixtures[Column.AT].map(teams.to_football_data)
 
-    fd_leagues = [to_football_data(league) for league in args.leagues]
+    fd_leagues = [leagues.to_football_data(league) for league in args.leagues]
     windows = create_train_data.create_windows_for_fixtures(fd_leagues, args.season, fixtures, model.window_size)
 
     keys = list(windows)
