@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 import data_source.source_football_data_co_uk as fd
-from utils.constants.general import convert_res_val, convert_res_val_target
+from utils.constants.general import convert_res_val, convert_res_val_target, MatchRes
 
 
 class MatchesIterator:
@@ -43,6 +43,17 @@ class MatchesIterator:
 
     def __next__(self) -> tuple[np.ndarray, np.float64 | int]:
         div, date, ht, at, ftr = self.df[self.columns].iloc[self.i]
+        while True:
+            try:
+                ftr_e = MatchRes(ftr)
+                break
+            except ValueError:
+                print(f"Invalid Value of MatchRes enum: {ftr}")
+
+                self.i += self.update
+
+                if self.i < 0 or self.i >= len(self.df):
+                    raise StopIteration
 
         if ht not in self.team_deque_dict:
             self.team_deque_dict[ht] = deque([-1 for _ in range(self.window)])
@@ -50,12 +61,12 @@ class MatchesIterator:
             self.team_deque_dict[at] = deque([-1 for _ in range(self.window)])
 
         res_X = np.array(list(self.team_deque_dict[ht]) + list(self.team_deque_dict[at]))
-        res_y = convert_res_val_target(ftr)
+        res_y = convert_res_val_target(ftr_e)
 
         self.team_deque_dict[ht].popleft()
-        self.team_deque_dict[ht].append(convert_res_val(True, ftr))
+        self.team_deque_dict[ht].append(convert_res_val(True, ftr_e))
         self.team_deque_dict[at].popleft()
-        self.team_deque_dict[at].append(convert_res_val(False, ftr))
+        self.team_deque_dict[at].append(convert_res_val(False, ftr_e))
 
         self.i += self.update
 
