@@ -1,5 +1,6 @@
 from enum import StrEnum
 
+
 class MatchRes(StrEnum):
     HWIN = 'H'
     DRAW = 'D'
@@ -14,6 +15,9 @@ def convert_res_val(home: bool, res: MatchRes) -> int:
 
     Returns:
         int: 0 the team won, 1 draw, 2 the team lost
+
+    Raises:
+        ValueError: If invalid value that cant be converted was passed
     """
 
     if res == MatchRes.DRAW:
@@ -40,6 +44,10 @@ def convert_res_val_target(res: MatchRes) -> int:
 
     Returns:
         int: 0 if home won, 1 if drawn, 2 if away won
+
+
+    Raises:
+        ValueError: If invalid value that cant be converted was passed
     """
     match res:
         case MatchRes.HWIN:
