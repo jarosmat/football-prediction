@@ -24,8 +24,13 @@ At the moment following dependencies are used:
     - `matplotlib`
     - `scikit-learn`
     - `requests`
+    - `griffe` - for building API docs from docstrings
+    - `pyyaml` - for parsing YAML files
 
 # Documentation
+
+- [API documentation](docs/programmer.md)
+- [Prediction results](docs/Predictions.md)
 
 # Deployment
 
