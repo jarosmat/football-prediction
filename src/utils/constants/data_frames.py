@@ -18,6 +18,7 @@ class Column(StrEnum):
     LEAGUE = 'Div'
     SEASON = 'SEASON'
     DATE = 'Date'
+    TIME = 'Time'
     HT = 'HomeTeam'
     AT = 'AwayTeam'
     FTHG = 'FTHG'
