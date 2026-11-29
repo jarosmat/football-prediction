@@ -1,5 +1,6 @@
 from datetime import date
 from utils.protocols import Stringable
+from utils.constants.data_frames import Column
 
 import pandas as pd
 import requests
@@ -75,20 +76,20 @@ def get_matches_played_today_dataframe(api_key: str, leagues: list[str],
 
     Returns:
         pd.DataFrame: DataFrame with columns:
-            - League
-            - Date
-            - Time
-            - HomeTeam
-            - AwayTeam
+            - Column.LEAGUE
+            - Column.DATE
+            - Column.TIME
+            - Column.HT
+            - Column.AT
     """
     rows = []
     for league, matches in get_matches_played_today(api_key, leagues, day).items():
         for match in matches:
             rows.append({
-                "League": league,
-                "Date": match.get("date"),
-                "Time": match.get("time"),
-                "HomeTeam": _team_name(match.get("home_team", "")),
-                "AwayTeam": _team_name(match.get("away_team", "")),
+                Column.LEAGUE: league,
+                Column.DATE: match.get("date"),
+                Column.TIME: match.get("time"),
+                Column.HT: _team_name(match.get("home_team", "")),
+                Column.AT: _team_name(match.get("away_team", "")),
             })
-    return pd.DataFrame(rows, columns=["League", "Date", "Time", "HomeTeam", "AwayTeam"])
+    return pd.DataFrame(rows, columns=[Column.LEAGUE, Column.DATE, Column.TIME, Column.HT, Column.AT])
