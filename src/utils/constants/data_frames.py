@@ -1,0 +1,23 @@
+from enum import StrEnum
+
+class Column(StrEnum):
+    """
+    Enum for representing columns in data frames, inspired by football-data.co.uk convention
+
+    Attributes:
+        LEAGUE: What league are the data from
+        DATE: Date of the record
+        HT: Home Team
+        AT: Away Team
+        FTHG: Full time home goals
+        FTAG: Full time away goals
+        FTR: Full time result (specified in football-data.co.uk convention (H - home win, D - draw, A - away won)
+    """
+
+    LEAGUE = 'Div'
+    DATE = 'Date'
+    HT = 'HomeTeam'
+    AT = 'AwayTeam'
+    FTHG = 'FTHG'
+    FTAG = 'FTAG'
+    FTR = 'FTR'
