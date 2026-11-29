@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 import data_source.source_football_data_co_uk as fd
+from utils.constants.data_frames import Column
 from utils.constants.general import convert_res_val, convert_res_val_target, MatchRes, valid_match_res
 
 
@@ -17,7 +18,7 @@ class MatchesIterator:
         reverse (bool): if True, iterate from the newest match backwards
 
     Attributes:
-        columns (list[str]): columns read from the data frame
+        columns (list[Column]): columns read from the data frame
         window (int): window size, see Parameters
         df (pd.DataFrame): the data frame, sorted by date
         team_deque_dict (dict[str, deque[int]]): per-team deque with the last `window` results
@@ -27,10 +28,10 @@ class MatchesIterator:
         (tuple[np.ndarray, np.float64 | int]): (X, y) where X is the concatenated home/away form
             windows and y is the target result (0 = home won, 1 = draw, 2 = away won)
     """
-    columns = ['Div', 'Date', 'HomeTeam', 'AwayTeam', 'FTR']
+    columns = [Column.LEAGUE, Column.DATE, Column.HT, Column.AT, Column.FTR]
     def __init__(self, df: pd.DataFrame, window: int, reverse: bool = False):
         self.window = window
-        self.df = df.sort_values(by=['Date']).reset_index(drop=True)
+        self.df = df.sort_values(by=[Column.DATE]).reset_index(drop=True)
         self.team_deque_dict: dict[str, deque[int]] = dict()
         self.update = 1
         self.i = 0
@@ -97,7 +98,7 @@ def create_windows_train_data(leagues: list[str], seasons: list[int], window: in
             2 away won
     """
     df = fd.download_data(leagues, seasons, MatchesIterator.columns, include_season=False)
-    df['Date'] = df['Date'].transform(lambda time: pd.to_datetime(time, format='%d/%m/%Y'))
+    df[Column.DATE] = df[Column.DATE].transform(lambda time: pd.to_datetime(time, format='%d/%m/%Y'))
 
     res_X, res_y = _build_team_form(df, window)
     return res_X, res_y
@@ -138,9 +139,9 @@ def create_windows_for_fixtures(leagues: list[str], season: int, fixtures: pd.Da
     Returns:
         dict[tuple[str, str], tuple[list[int], list[int]]]: data for inference
     """
-    columns = ['Div', 'Date', 'HomeTeam', 'AwayTeam', 'FTR']
+    columns = [Column.LEAGUE, Column.DATE, Column.HT, Column.AT, Column.FTR]
     df = fd.download_data(leagues, [season], columns, include_season=False, force_download=True)
-    df['Date'] = df['Date'].transform(lambda time: pd.to_datetime(time, format='%d/%m/%Y'))
+    df[Column.DATE] = df[Column.DATE].transform(lambda time: pd.to_datetime(time, format='%d/%m/%Y'))
 
     mati = MatchesIterator(df, window)
     for _ in mati:
@@ -149,7 +150,7 @@ def create_windows_for_fixtures(leagues: list[str], season: int, fixtures: pd.Da
     team_deque_dict = mati.team_deque_dict
 
     res = {}
-    for ht, at in fixtures[['HomeTeam', 'AwayTeam']].itertuples(index=False):
+    for ht, at in fixtures[[Column.HT, Column.AT]].itertuples(index=False):
         home_form = team_deque_dict.get(ht, deque([-1] * window))
         away_form = team_deque_dict.get(at, deque([-1] * window))
         res[(ht, at)] = (list(home_form), list(away_form))
