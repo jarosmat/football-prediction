@@ -24,6 +24,10 @@ class Column(StrEnum):
     FTHG = 'FTHG'
     FTAG = 'FTAG'
     FTR = 'FTR'
+    PH = "p_home"
+    PD = "p_draw"
+    PA = "p_away"
+    PRED = "predicted"
 
 def valid_column(res: str) -> bool:
     """
