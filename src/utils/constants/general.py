@@ -30,6 +30,8 @@ def convert_res_val(home: bool, res: MatchRes) -> int:
         case MatchRes.AWIN:
             return 0
 
+    raise ValueError
+
 
 def convert_res_val_target(res: MatchRes) -> int:
     """
@@ -46,3 +48,5 @@ def convert_res_val_target(res: MatchRes) -> int:
             return 1
         case MatchRes.AWIN:
             return 2
+
+    raise ValueError
