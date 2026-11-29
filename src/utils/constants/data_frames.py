@@ -6,6 +6,7 @@ class Column(StrEnum):
 
     Attributes:
         LEAGUE: What league are the data from
+        SEASON: Season the data are from
         DATE: Date of the record
         HT: Home Team
         AT: Away Team
@@ -15,6 +16,7 @@ class Column(StrEnum):
     """
 
     LEAGUE = 'Div'
+    SEASON = 'SEASON'
     DATE = 'Date'
     HT = 'HomeTeam'
     AT = 'AwayTeam'
