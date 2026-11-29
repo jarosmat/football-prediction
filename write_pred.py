@@ -151,7 +151,7 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
                 pred_proba.append(distr)
 
     if pred_proba and true:
-        log_los = sklearn.metrics.log_loss(true, pred_proba)
+        log_los = sklearn.metrics.log_loss(true, pred_proba, labels=[convert_res_val_target(res) for res in MatchRes])
 
         preamble.append(f"Current log loss: {log_los}")
         preamble.append("")
