@@ -14,8 +14,6 @@ from utils.constants.general import MatchRes, convert_res_val_target, valid_matc
 from utils.constants.data_frames import Column
 
 
-RESULT_COL = "Result"
-
 def dataframe_to_markdown(df: pd.DataFrame) -> list[str]:
     """
     Serializes a DataFrame as a GitHub-flavored Markdown table.
@@ -107,7 +105,7 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
     league = 'epl'
 
     for d, frame in dfs.items():
-        if RESULT_COL not in frame.columns and d != day:
+        if Column.RESULT not in frame.columns and d != day:
             matches = get_matches_played_today(api_key, [league], date.fromisoformat(d))
             results: dict[str, str] = {}
             for match in matches[league]:
@@ -134,14 +132,14 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
                     col_vals.append("Unknown")
 
             loc = len(frame.columns)
-            frame.insert(loc, RESULT_COL, col_vals)
+            frame.insert(loc, Column.RESULT, col_vals)
 
     pred_proba = []
     true = []
 
     for d, frame in dfs.items():
-        if RESULT_COL in frame.columns:
-            for r, p_home, p_draw, p_away in zip(frame[RESULT_COL].to_numpy() , frame["p_home"].to_numpy(dtype=np.float64) , frame["p_draw"].to_numpy(dtype=np.float64),frame["p_away"].to_numpy(dtype=np.float64)):
+        if Column.RESULT in frame.columns:
+            for r, p_home, p_draw, p_away in zip(frame[Column.RESULT].to_numpy() , frame[Column.PH].to_numpy(dtype=np.float64) , frame[Column.PD].to_numpy(dtype=np.float64),frame[Column.PA].to_numpy(dtype=np.float64)):
                 if valid_match_res(r) :
                     enum_val = MatchRes(r)
                     true.append(convert_res_val_target(enum_val))

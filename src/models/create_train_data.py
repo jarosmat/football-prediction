@@ -133,7 +133,7 @@ def create_windows_for_fixtures(leagues: list[str], season: int, fixtures: pd.Da
     Parameters:
         leagues (list[str]): what leagues need history
         season (int): what season to use for creating the history
-        fixtures (pd.DataFrame): DataFrame with at least HomeTeam and AwayTeam columns (e.g. upcoming matches).
+        fixtures (pd.DataFrame): DataFrame with at least `Column.HT` and `Column.AT` columns (e.g. upcoming matches).
         window (int): how many last matches per team to include.
 
     Returns:

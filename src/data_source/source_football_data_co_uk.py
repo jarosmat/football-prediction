@@ -29,7 +29,7 @@ def _get_league_season(league: str, season: int, columns: list[Column], include_
     Args:
         league (str): League to download the data for.
         season (int): Season of league to download.
-        columns (Column): What columns to include in the resulting DataFrame.
+        columns (list[Column]): What columns to include in the resulting DataFrame.
         include_season (bool): If the season should be included as a column of the DataFrame.
 
     Returns:
