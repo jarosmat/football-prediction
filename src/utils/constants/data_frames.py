@@ -39,4 +39,3 @@ def valid_column(res: str) -> bool:
         return True
     except ValueError:
         return False
-
