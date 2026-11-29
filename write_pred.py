@@ -8,7 +8,7 @@ import os
 import sklearn
 
 from data_source.source_upcoming_matches import get_matches_played_today
-from data_source.team_names import to_football_data
+from utils.converters.teams import to_football_data
 from datetime import date
 from utils.constants.general import MatchRes, convert_res_val_target, valid_match_res
 from utils.constants.data_frames import Column

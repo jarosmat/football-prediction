@@ -9,7 +9,7 @@ import pandas as pd
 
 import create_train_data
 import data_source.source_upcoming_matches as upcoming
-import data_source.team_names as team_names
+import utils.converters.teams as team_names
 import window_model
 from utils.constants.general import convert_target_res_val
 from utils.constants.data_frames import Column
