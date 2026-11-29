@@ -114,16 +114,14 @@ def _build_team_form(df: pd.DataFrame, window: int) -> tuple[np.ndarray, np.ndar
     Returns:
         tuple[np.ndarray, np.ndarray]: training data
     """
-    n_rows = len(df)
-    n_features = window * 2
-    res_X = np.zeros((n_rows, n_features))
-    res_y = np.zeros((n_rows,))
+    X_list = []
+    y_list = []
 
-    for i, (X, y) in enumerate(MatchesIterator(df, window, False)):
-        res_X[i] = X
-        res_y[i] = y
+    for X, y in MatchesIterator(df, window, False):
+        X_list.append(X)
+        y_list.append(y)
 
-    return res_X, res_y
+    return np.array(X_list), np.array(y_list)
 
 
 def create_windows_for_fixtures(leagues: list[str], season: int, fixtures: pd.DataFrame,
