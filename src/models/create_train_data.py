@@ -42,14 +42,19 @@ class MatchesIterator:
         return self
 
     def __next__(self) -> tuple[np.ndarray, np.float64 | int]:
+        if self.i < 0 or self.i >= len(self.df):
+            raise StopIteration
+
         div, date, ht, at, ftr = self.df[self.columns].iloc[self.i]
         while not valid_match_res(ftr):
-            print(f"Invalid Value of MatchRes enum: {ftr}")
+            print(f"Invalid value of MatchRes enum: {ftr}")
 
             self.i += self.update
 
             if self.i < 0 or self.i >= len(self.df):
                 raise StopIteration
+
+            div, date, ht, at, ftr = self.df[self.columns].iloc[self.i]
         ftr_e = MatchRes(ftr)
 
         if ht not in self.team_deque_dict:
@@ -66,9 +71,6 @@ class MatchesIterator:
         self.team_deque_dict[at].append(convert_res_val(False, ftr_e))
 
         self.i += self.update
-
-        if self.i < 0 or self.i >= len(self.df):
-            raise StopIteration
 
         return res_X, res_y
 
