@@ -12,6 +12,7 @@ import data_source.source_upcoming_matches as upcoming
 import data_source.team_names as team_names
 import window_model
 from utils.constants.general import convert_target_res_val
+from utils.constants.data_frames import Column
 
 """
 Module Runs inference on WindowModels. Run --help to see arguments.
@@ -80,8 +81,8 @@ def main(args: argparse.Namespace):
         print("no matches today")
         return
 
-    fixtures["HomeTeam"] = fixtures["HomeTeam"].map(team_names.to_football_data)
-    fixtures["AwayTeam"] = fixtures["AwayTeam"].map(team_names.to_football_data)
+    fixtures[Column.HT] = fixtures[Column.HT].map(team_names.to_football_data)
+    fixtures[Column.AT] = fixtures[Column.AT].map(team_names.to_football_data)
 
     fd_leagues = [API_TO_FD_LEAGUE.get(league, league) for league in args.leagues]
     windows = create_train_data.create_windows_for_fixtures(fd_leagues, args.season, fixtures, model.window_size)
@@ -91,9 +92,9 @@ def main(args: argparse.Namespace):
 
     proba = model.predict_proba(X)
 
-    out = fixtures[["Date", "Time", "HomeTeam", "AwayTeam"]].copy()
-    out["p_home"], out["p_draw"], out["p_away"] = proba[:, 0], proba[:, 1], proba[:, 2]
-    out["predicted"] = [convert_target_res_val(i) for i in np.argmax(proba, axis=1)]
+    out = fixtures[[Column.DATE, Column.TIME, Column.HT, Column.AT]].copy()
+    out[Column.PH], out[Column.PD], out[Column.PA] = proba[:, 0], proba[:, 1], proba[:, 2]
+    out[Column.PRED] = [convert_target_res_val(i) for i in np.argmax(proba, axis=1)]
 
     pd.set_option("display.width", 120)
     print(out.to_string(index=False))
