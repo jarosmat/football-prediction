@@ -1,10 +1,10 @@
 from collections import deque
-from typing import Literal
 
 import numpy as np
 import pandas as pd
 
 import data_source.source_football_data_co_uk as fd
+from utils.constants.general import convert_res_val, convert_res_val_target
 
 
 class MatchesIterator:
@@ -63,49 +63,6 @@ class MatchesIterator:
             raise StopIteration
 
         return res_X, res_y
-
-
-def convert_res_val(home: bool, res: Literal['H', 'D', 'A']) -> int:
-    
-    """
-    Parameters:
-        home (bool): whether the team was playing home
-        res (Literal['H', 'D', 'A']): literal from football-data.co.uk specifying who won
-
-    Returns:
-        int: 0 the team won, 1 draw, 2 the team lost
-    """
-
-    if res == 'D':
-        return 1
-    if home:
-        match res:
-            case 'H':
-                return 0
-            case 'A':
-                return 2
-    match res:
-        case 'H':
-            return 2
-        case 'A':
-            return 0
-
-
-def convert_res_val_target(res: Literal['H', 'D', 'A']) -> int:
-    """
-    Parameters:
-        res (Literal['H', 'D', 'A']): result of a match
-
-    Returns:
-        int: 0 if home won, 1 if drawn, 2 if away won
-    """
-    match res:
-        case 'H':
-            return 0
-        case 'D':
-            return 1
-        case 'A':
-            return 2
 
 
 def create_windows_train_data(leagues: list[str], seasons: list[int], window: int = 5) -> tuple[np.ndarray, np.ndarray]:
