@@ -11,20 +11,15 @@ import create_train_data
 import data_source.source_upcoming_matches as upcoming
 import data_source.team_names as team_names
 import window_model
+from utils.constants.general import convert_target_res_val
 
 """
 Module Runs inference on WindowModels. Run --help to see arguments.
 
 Attributes:
-    RESULT_LETTERS (list[str]): Letters specifying the result of a match:
-        - "H" - home team won
-        - "D" - draw
-        - "A" - away team won
     API_TO_FD_LEAGUE (dict[str,str]): Translates the API Ninjas league name and football-data.co.uk league name.
     CURRENT_SEASON (int): Specifies the current season.
 """
-
-RESULT_LETTERS = ["H", "D", "A"]
 
 API_TO_FD_LEAGUE = {"epl": "E0"}
 CURRENT_SEASON = 2627
@@ -98,7 +93,7 @@ def main(args: argparse.Namespace):
 
     out = fixtures[["Date", "Time", "HomeTeam", "AwayTeam"]].copy()
     out["p_home"], out["p_draw"], out["p_away"] = proba[:, 0], proba[:, 1], proba[:, 2]
-    out["predicted"] = [RESULT_LETTERS[i] for i in np.argmax(proba, axis=1)]
+    out["predicted"] = [convert_target_res_val(i) for i in np.argmax(proba, axis=1)]
 
     pd.set_option("display.width", 120)
     print(out.to_string(index=False))

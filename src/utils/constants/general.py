@@ -58,3 +58,26 @@ def convert_res_val_target(res: MatchRes) -> int:
             return 2
 
     raise ValueError
+
+
+def convert_target_res_val(target: int) -> MatchRes:
+    """
+
+    Parameters:
+        target (int): Integer representation of match result
+
+    Returns:
+        MatchRes: `MatchRes` enum conversion of `int` representation, for 0 `HWIN`, for 1 `DRAW` for 2 `AWIN`
+
+    Raises:
+        ValueError: If invalid value that cant be converted was passed
+    """
+    match target:
+        case 0:
+            return MatchRes.HWIN
+        case 1:
+            return MatchRes.DRAW
+        case 2:
+            return MatchRes.AWIN
+
+    raise ValueError
