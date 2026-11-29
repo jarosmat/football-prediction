@@ -8,7 +8,7 @@ import os
 import sklearn
 
 from data_source.source_upcoming_matches import get_matches_played_today
-from utils.converters.teams import to_football_data
+from utils.converters import teams
 from datetime import date
 from utils.constants.general import MatchRes, convert_res_val_target, valid_match_res
 from utils.constants.data_frames import Column
@@ -109,7 +109,7 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
             matches = get_matches_played_today(api_key, [league], date.fromisoformat(d))
             results: dict[str, str] = {}
             for match in matches[league]:
-                home_team = to_football_data(match.get("home_team").get("name"))
+                home_team = teams.to_football_data(match.get("home_team").get("name"))
                 try:
                     home_score = int(match.get("home_score"))
                     away_score = int(match.get("away_score"))
