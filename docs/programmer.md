@@ -5,7 +5,7 @@ Generated from docstrings in Google format.
 ### `def fetch_data`
 
 ```python
-def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: list[str], include_season: bool = True)
+def fetch_data(leagues: list[str], seasons: list[int], file_path: str, columns: list[Column], include_season: bool = True)
 ```
 
 Fetches specified columns about leagues in seasons from football-data.co.uk and saves the data into file.
@@ -15,13 +15,13 @@ Fetches specified columns about leagues in seasons from football-data.co.uk and 
 - `leagues` (`list[str]`): Leagues to fetch the data about.
 - `seasons` (`list[int]`): Seasons of the leagues to fetch the data about.
 - `file_path` (`str`): Where to save the downloaded data.
-- `columns` (`list[str]`): What columns to include in the resulting DataFrame.
+- `columns` (`list[Column]`): What columns to include in the resulting DataFrame.
 - `include_season` (`bool`): If the season should be included as a column of the DataFrame.
 
 ### `def download_data`
 
 ```python
-def download_data(leagues: list[str], seasons: list[int], columns: list[str] | None = None, file_path: str = 'football-data-co.csv', force_download: bool = False, include_season: bool = True) -> pd.DataFrame
+def download_data(leagues: list[str], seasons: list[int], columns: list[Column] | None = None, file_path: str = 'football-data-co.csv', force_download: bool = False, include_season: bool = True) -> pd.DataFrame
 ```
 
 Fetches specified columns about leagues in seasons from football-data.co.uk and saves the data into file.
@@ -33,7 +33,7 @@ existing data, otherwise fetches the data from the internet.
 - `leagues` (`list[str]`): Leagues to fetch the data about.
 - `seasons` (`list[int]`): Seasons of the leagues to fetch the data about.
 - `file_path` (`str`): Where to save the downloaded data.
-- `columns` (`list[str]`): What columns to include in the resulting DataFrame.
+- `columns` (`list[Column]`): What columns to include in the resulting DataFrame.
 - `force_download` (`bool`): If set to True data is downloaded even if the csv file containing specified data exists.
 - `include_season` (`bool`): If the season should be included as a column of the DataFrame.
 
@@ -83,56 +83,11 @@ Returns matches played on the given day.
 **Returns:**
 
 - `pd.DataFrame`: DataFrame with columns:
-  - League
-  - Date
-  - Time
-  - HomeTeam
-  - AwayTeam
-
-## `data_source.team_names`
-
-Translation layer between club name conventions:
-
-- API-Ninjas
-- football-data.co.uk
-
-### `def to_football_data`
-
-```python
-def to_football_data(name: str) -> str
-```
-
-Translate an API-Ninjas club name to the football-data.co.uk convention.
-
-**Parameters:**
-
-- `name` (`str`): API Ninjas club name.
-
-**Returns:**
-
-- `str`: football-data.co.uk club name
-
-### `def to_api_ninjas`
-
-```python
-def to_api_ninjas(name: str) -> str
-```
-
-Translate a football-data.co.uk club name to the API-Ninjas convention.
-
-**Parameters:**
-
-- `name` (`str`): football-data.co.uk club name.
-
-**Returns:**
-
-- `str`: API Ninjas club name
-
-### Module attributes
-
-- `TO_FOOTBALL_DATA: dict[str, str] = {'AFC Bournemouth': 'Bournemouth', 'Arsenal': 'Arsenal', 'Aston Villa': 'Aston Villa', 'Brentford': 'Brentford', 'Brighton & Hove Albion': 'Brighton', 'Chelsea': 'Chelsea', 'Coventry City': 'Coventry', 'Crystal Palace': 'Crystal Palace', 'Everton': 'Everton', 'Fulham': 'Fulham', 'Hull City': 'Hull', 'Ipswich Town': 'Ipswich', 'Leeds United': 'Leeds', 'Liverpool': 'Liverpool', 'Manchester City': 'Man City', 'Manchester United': 'Man United', 'Newcastle United': 'Newcastle', 'Nottingham Forest': "Nott'm Forest", 'Sunderland': 'Sunderland', 'Tottenham Hotspur': 'Tottenham'}`
-
-- `TO_API_NINJAS: dict[str, str] = {v: k for k, v in (TO_FOOTBALL_DATA.items())}`
+  - Column.LEAGUE
+  - Column.DATE
+  - Column.TIME
+  - Column.HT
+  - Column.AT
 
 ## `models.create_train_data`
 
@@ -153,7 +108,7 @@ Iterates over matches in date order, yielding the form window of both teams and 
 
 **Attributes:**
 
-- `columns` (`list[str]`): columns read from the data frame
+- `columns` (`list[Column]`): columns read from the data frame
 - `window` (`int`): window size, see Parameters
 - `df` (`pd.DataFrame`): the data frame, sorted by date
 - `team_deque_dict` (`dict[str, deque[int]]`): per-team deque with the last `window` results
@@ -166,11 +121,11 @@ Iterates over matches in date order, yielding the form window of both teams and 
 
 #### Attributes
 
-- `columns = ['Div', 'Date', 'HomeTeam', 'AwayTeam', 'FTR']`
+- `columns = [Column.LEAGUE, Column.DATE, Column.HT, Column.AT, Column.FTR]`
 
 - `window = window`
 
-- `df = df.sort_values(by=['Date']).reset_index(drop=True)`
+- `df = df.sort_values(by=[Column.DATE]).reset_index(drop=True)`
 
 - `team_deque_dict: dict[str, deque[int]] = dict()`
 
@@ -187,35 +142,6 @@ def __init__(df: pd.DataFrame, window: int, reverse: bool = False)
 ```
 
 ---
-### `def convert_res_val`
-
-```python
-def convert_res_val(home: bool, res: Literal['H', 'D', 'A']) -> int
-```
-
-**Parameters:**
-
-- `home` (`bool`): whether the team was playing home
-- `res` (`Literal['H', 'D', 'A']`): literal from football-data.co.uk specifying who won
-
-**Returns:**
-
-- `int`: 0 the team won, 1 draw, 2 the team lost
-
-### `def convert_res_val_target`
-
-```python
-def convert_res_val_target(res: Literal['H', 'D', 'A']) -> int
-```
-
-**Parameters:**
-
-- `res` (`Literal['H', 'D', 'A']`): result of a match
-
-**Returns:**
-
-- `int`: 0 if home won, 1 if drawn, 2 if away won
-
 ### `def create_windows_train_data`
 
 ```python
@@ -255,7 +181,7 @@ Creates feature rows for matches that have not been played yet.
 
 - `leagues` (`list[str]`): what leagues need history
 - `season` (`int`): what season to use for creating the history
-- `fixtures` (`pd.DataFrame`): DataFrame with at least HomeTeam and AwayTeam columns (e.g. upcoming matches).
+- `fixtures` (`pd.DataFrame`): DataFrame with at least `Column.HT` and `Column.AT` columns (e.g. upcoming matches).
 - `window` (`int`): how many last matches per team to include.
 
 **Returns:**
@@ -304,10 +230,6 @@ Args (argparse.Namespace):
     args: Arguments specifying how to run the inference.
 
 ### Module attributes
-
-- `RESULT_LETTERS = ['H', 'D', 'A']`
-
-- `API_TO_FD_LEAGUE = {'epl': 'E0'}`
 
 - `CURRENT_SEASON = 2627`
 
