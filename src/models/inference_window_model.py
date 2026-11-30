@@ -53,7 +53,7 @@ def parse_args() -> argparse.Namespace:
                    help="Path to the saved model.")
     p.add_argument("--api-key", default=os.environ.get("API_NINJAS_KEY"),
                    help="API Ninjas key (or set the API_NINJAS_KEY env var).")
-    p.add_argument("--leagues", nargs="+", default=["epl"],
+    p.add_argument("--leagues", nargs="+", default=["epl", "bundesliga", "laliga", "seriea", "ligue1"],
                    help="API-Ninjas league codes to fetch today's matches for, e.g. --leagues epl")
     p.add_argument("--season", type=int, default=CURRENT_SEASON,
                    help="football-data.co.uk season code used for the match history, e.g. 2627")
