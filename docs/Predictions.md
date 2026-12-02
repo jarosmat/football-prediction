@@ -2,13 +2,28 @@
 
 Automatically generated after inference run.
 
-Current log loss: 1.058191407974955
+Current log loss: 1.0400054545484092
 
-## 2026-12-01
+## 2026-12-02
 
 | Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 |  | Coventry | Ipswich | 0.50850187 | 0.26120881 | 0.23028932 | H |
+| 2026-12-02 |  | Chelsea | Crystal Palace | 0.47689162 | 0.32674417 | 0.19636422 | H |
+| 2026-12-02 |  | Man City | Leeds | 0.30158246 | 0.25807048 | 0.44034705 | A |
+| 2026-12-02 |  | Hull | Nott'm Forest | 0.47672597 | 0.24059061 | 0.28268342 | H |
+| 2026-12-02 |  | Liverpool | Sunderland | 0.45998964 | 0.25534242 | 0.28466794 | H |
+| 2026-12-02 |  | Brentford | Arsenal | 0.46470395 | 0.24437166 | 0.29092439 | H |
+| 2026-12-02 |  | Bournemouth | Brighton | 0.51498357 | 0.2370057 | 0.24801072 | H |
+| 2026-12-02 |  | Aston Villa | Everton | 0.41231601 | 0.25040217 | 0.33728182 | H |
+| 2026-12-02 |  | Newcastle | Man United | 0.50232057 | 0.28677613 | 0.2109033 | H |
+| 2026-12-02 |  | Sociedad | Real Madrid | 0.35032448 | 0.20479922 | 0.4448763 | A |
+| 2026-12-02 |  | Barcelona | Ath Madrid | 0.48659001 | 0.22340512 | 0.29000487 | H |
+
+## 2026-12-01
+
+| Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 |  | Coventry | Ipswich | 0.50850187 | 0.26120881 | 0.23028932 | H | H |
 
 ## 2026-11-29
 
