@@ -9,7 +9,6 @@ import pandas as pd
 from models.log_reg_window import create_train_data
 import data_source.source_upcoming_matches as upcoming
 import utils.converters.leagues as leagues
-import utils.converters.seasons as seasons
 import utils.converters.teams as teams
 import window_model
 from utils.constants.data_frames import Column
@@ -23,7 +22,7 @@ Pass the config file via --config, set API Ninjas key via --api-key or
 export it as a environment variable.
 """
 
-MODEL_DIR = Path(__file__).parent / "log_reg_window"
+MODEL_DIR = Path(__file__).parent
 
 
 def load_model(path: Path) -> window_model.WindowModel:
@@ -93,11 +92,11 @@ def main(cfg: InferenceConfig, api_key: str | None):
     out[Column.PA] = np.nan
 
     for league, group in fixtures.groupby(Column.LEAGUE):
-        api_season = group[Column.SEASON].iloc[0]
-        if api_season is None or (isinstance(api_season, float) and np.isnan(api_season)):
+        season = group[Column.SEASON].iloc[0]
+        if season is None or (isinstance(season, float) and np.isnan(season)):
             print(f"no season reported for league {league}, skipping")
             continue
-        season = seasons.api_ninjas_to_football_data(int(api_season))
+        season = int(season)
         fd_league = leagues.to_football_data(league)
         windows = create_train_data.create_windows_for_fixtures([fd_league], season, group, model.window_size)
 
