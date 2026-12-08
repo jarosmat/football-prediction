@@ -1,11 +1,15 @@
-window_sizes = [3, 4, 5]
-leagues = ["E0", "D1"]
-seasons = [2021, 2122, 2223, 2324, 2425, 2526]
+# Training config of the log_reg_window model.
 
-seed = 42
-test_size = 0.25
+[general]
+leagues = ["E0", "D1"]
 verbose = 1
+
+[training]
+seasons = [2021, 2122, 2223, 2324, 2425, 2526]
+test_size = 0.2
+seed = 42
 output_path = "log_reg_window.model"
+window_sizes = [3, 4, 5]
 
 [grid]
 poly_degrees = [2, 3]
