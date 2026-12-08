@@ -35,7 +35,7 @@ jobs:
           API_NINJAS_KEY: ${{ secrets.APININJAS }}
           PYTHONPATH: src
         run: |
-          python src/models/inference_window_model.py
+          python src/models/log_reg_window/inference_window_model.py
 
       - name: Write predictions to docs
         env:

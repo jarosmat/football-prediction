@@ -89,7 +89,8 @@ def get_matches_played_today_dataframe(api_key: str, leagues: list[str],
         for match in matches:
             rows.append({
                 Column.LEAGUE: league,
-                Column.SEASON: seasons.api_ninjas_to_football_data(int(match.get("season", ""))),
+                Column.SEASON: (seasons.api_ninjas_to_football_data(int(match["season"]))
+                                if match.get("season") is not None else None),
                 Column.DATE: match.get("date"),
                 Column.TIME: match.get("time"),
                 Column.HT: _team_name(match.get("home_team", "")),
