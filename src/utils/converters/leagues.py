@@ -15,6 +15,20 @@ TO_FOOTBALL_DATA: dict[str, str] = {
 TO_API_NINJAS: dict[str, str] = {v: k for k, v in TO_FOOTBALL_DATA.items()}
 
 
+def is_valid(name: str) -> bool:
+    """
+    Checks whether a league code valid in any convention.
+
+    Args:
+        name (str): league code in API-Ninjas or football-data.co.uk convention.
+
+    Returns:
+        bool: True if the code is a known league in either convention, False otherwise.
+    """
+
+    return name in TO_FOOTBALL_DATA or name in TO_API_NINJAS
+
+
 def to_football_data(name: str) -> str:
     """
     Translate an API-Ninjas league name to the football-data.co.uk convention.
