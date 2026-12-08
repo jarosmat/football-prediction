@@ -84,12 +84,13 @@ Returns matches played on the given day.
 
 - `pd.DataFrame`: DataFrame with columns:
   - Column.LEAGUE
+  - Column.SEASON
   - Column.DATE
   - Column.TIME
   - Column.HT
   - Column.AT
 
-## `models.create_train_data`
+## `models.log_reg_window.create_train_data`
 
 ### `class MatchesIterator`
 
@@ -188,7 +189,7 @@ Creates feature rows for matches that have not been played yet.
 
 - `dict[tuple[str, str], tuple[list[int], list[int]]]`: data for inference
 
-## `models.inference_window_model`
+## `models.log_reg_window.inference_window_model`
 
 ### `def load_model`
 
@@ -209,220 +210,75 @@ Loads a WindowModel from specified file.
 ### `def parse_args`
 
 ```python
-def parse_args() -> argparse.Namespace
+def parse_args() -> tuple[InferenceConfig, str | None]
 ```
 
-Parse the CLI args.
+Parses the CLI arguments and the inference TOML config.
 
 **Returns:**
 
-- `argparse.Namespace`: Parsed CLI args.
+- `tuple[InferenceConfig, str | None]`: config object with .general and .inference
+  dict attributes from inference.toml, and the API Ninjas key (--api-key,
+  api_key in the config, or API_NINJAS_KEY env var, in that order).
 
 ### `def main`
 
 ```python
-def main(args: argparse.Namespace)
+def main(cfg: InferenceConfig, api_key: str | None)
 ```
 
-Run the inference on WindowModel.
+Runs the inference on WindowModel.
 
-Args (argparse.Namespace):
-    args: Arguments specifying how to run the inference.
+**Parameters:**
+
+- `cfg` (`InferenceConfig`): run definition from inference.toml.
+- `api_key` (`str | None`): API Ninjas key.
 
 ### Module attributes
 
-- `CURRENT_SEASON = 2627`
+- `MODEL_DIR = Path(__file__).parent`
 
-## `models.log_reg_window`
+## `models.log_reg_window.log_reg_window`
 
 Train a logistic regression on a sliding window of match results.
 
-The experiment is defined by a TOML config (see Config). CLI flags only override
-verbosity and parallelism. For each window size a model is trained and validated,
-and the best one (by validation log loss) is pickled to Config.output_path.
+Training is defined via training.toml file
 
-### `class GridConfig`
-
-```python
-class GridConfig:
-    def __init__(poly_degrees: list[int] = (lambda: [2, 3])(), cv_splits: int = 5, scoring: str = 'neg_log_loss', n_jobs: int = -1, verbose: int = 0) -> None
-```
-
-Settings for the grid search over polynomial degrees.
-
-**Attributes:**
-
-- `poly_degrees` (`list[int]`): degrees for the PolynomialFeatures of both teams
-- `cv_splits` (`int`): number of StratifiedKFold splits used in GridSearchCV
-- `scoring` (`str`): scoring metric for the grid search (default: neg_log_loss)
-- `n_jobs` (`int`): parallel jobs for GridSearchCV (-1 = all cores)
-- `verbose` (`int`): verbosity of GridSearchCV
-
-#### Attributes
-
-- `poly_degrees: list[int] = field(default_factory=(lambda: [2, 3]))`
-
-- `cv_splits: int = 5`
-
-- `scoring: str = 'neg_log_loss'`
-
-- `n_jobs: int = -1`
-
-- `verbose: int = 0`
-
-#### Methods
-
-#### `def __init__`
-
-```python
-def __init__(poly_degrees: list[int] = (lambda: [2, 3])(), cv_splits: int = 5, scoring: str = 'neg_log_loss', n_jobs: int = -1, verbose: int = 0) -> None
-```
-
----
-### `class ModelConfig`
-
-```python
-class ModelConfig:
-    def __init__(cs: int = 10, l1_ratios: list[float] = (lambda: [0.0, 0.5, 1.0])(), cv: int = 5, solver: str = 'saga', max_iter: int = 2000, n_jobs: int = 8, verbose: int = 0) -> None
-```
-
-Settings for the LogisticRegressionCV model.
-
-**Attributes:**
-
-- `cs` (`int`): number of candidate regularization strengths (log-spaced)
-- `l1_ratios` (`list[float]`): candidate L1 ratios for the elastic net penalty
-- `cv` (`int`): cross-validation folds inside LogisticRegressionCV
-- `solver` (`str`): solver for LogisticRegressionCV (default: saga, supports l1/elasticnet)
-- `max_iter` (`int`): maximum number of solver iterations
-- `n_jobs` (`int`): parallel jobs for LogisticRegressionCV (-1 = all cores)
-- `verbose` (`int`): verbosity of LogisticRegressionCV
-
-#### Attributes
-
-- `cs: int = 10`
-
-- `l1_ratios: list[float] = field(default_factory=(lambda: [0.0, 0.5, 1.0]))`
-
-- `cv: int = 5`
-
-- `solver: str = 'saga'`
-
-- `max_iter: int = 2000`
-
-- `n_jobs: int = 8`
-
-- `verbose: int = 0`
-
-#### Methods
-
-#### `def __init__`
-
-```python
-def __init__(cs: int = 10, l1_ratios: list[float] = (lambda: [0.0, 0.5, 1.0])(), cv: int = 5, solver: str = 'saga', max_iter: int = 2000, n_jobs: int = 8, verbose: int = 0) -> None
-```
-
----
-### `class Config`
-
-```python
-class Config:
-    def __init__(window_sizes: list[int] = (lambda: [3, 4, 5])(), leagues: list[str] = (lambda: ['E0', 'D1'])(), seasons: list[int] = (lambda: [2021, 2122, 2223, 2324, 2425, 2526])(), seed: int = 42, test_size: float = 0.2, verbose: int = 1, output_path: str = 'log_reg_window.model', grid: GridConfig = GridConfig(), model: ModelConfig = ModelConfig()) -> None
-```
-
-Full experiment definition for training the window model.
-
-**Attributes:**
-
-- `window_sizes` (`list[int]`): candidate window sizes, each is trained and validated separately
-- `leagues` (`list[str]`): football-data.co.uk league codes to train on
-- `seasons` (`list[int]`): seasons to train on, as in football-data.co.uk URLs
-- `seed` (`int`): random seed for the train/validation split and cross-validation
-- `test_size` (`float`): fraction of the data used for validation
-- `verbose` (`int`): 0 = silent, 1 = per-window log loss and a final summary
-- `output_path` (`str`): file the best WindowModel is pickled to (lzma-compressed)
-- `grid` (`GridConfig`): grid search settings
-- `model` (`ModelConfig`): model settings
-
-#### Attributes
-
-- `window_sizes: list[int] = field(default_factory=(lambda: [3, 4, 5]))`
-
-- `leagues: list[str] = field(default_factory=(lambda: ['E0', 'D1']))`
-
-- `seasons: list[int] = field(default_factory=(lambda: [2021, 2122, 2223, 2324, 2425, 2526]))`
-
-- `seed: int = 42`
-
-- `test_size: float = 0.2`
-
-- `verbose: int = 1`
-
-- `output_path: str = 'log_reg_window.model'`
-
-- `grid: GridConfig = field(default_factory=GridConfig)`
-
-- `model: ModelConfig = field(default_factory=ModelConfig)`
-
-#### Methods
-
-#### `def from_toml`
-
-```python
-def from_toml(path: Path) -> Config
-```
-
-Load a Config from a TOML file.
-
-**Parameters:**
-
-- `path` (`Path`): TOML file with the experiment definition; the [grid] and [model]
-  tables override the nested configs, all other keys map to Config fields
-
-**Returns:**
-
-- `Config`: the loaded config
-
-#### `def __init__`
-
-```python
-def __init__(window_sizes: list[int] = (lambda: [3, 4, 5])(), leagues: list[str] = (lambda: ['E0', 'D1'])(), seasons: list[int] = (lambda: [2021, 2122, 2223, 2324, 2425, 2526])(), seed: int = 42, test_size: float = 0.2, verbose: int = 1, output_path: str = 'log_reg_window.model', grid: GridConfig = GridConfig(), model: ModelConfig = ModelConfig()) -> None
-```
-
----
 ### `def parse_args`
 
 ```python
-def parse_args() -> Config
+def parse_args() -> TrainingConfig
 ```
 
-Parse CLI arguments into a Config.
-
-The TOML config (--config) defines the experiment; the CLI flags only override
-verbosity and parallelism on top of it.
+Parses the CLI arguments and the training TOML config.
 
 **Returns:**
 
-- `Config`: experiment config, built-in defaults if --config is omitted
+- `TrainingConfig`: config object with .general, .training, .grid and .model
+  dict attributes from training.toml.
 
 ### `def main`
 
 ```python
-def main(cfg: Config)
+def main(cfg: TrainingConfig)
 ```
 
-Train and validate a window model for each window size, save the best one.
+Trains and validates a window model for each window size, saves the best one.
 
-For every window size in cfg.window_sizes a training matrix is built, split into
-train/validation, and a GridSearchCV over the polynomial degrees is fitted. The
-model with the lowest validation log loss is pickled (lzma-compressed) to
-cfg.output_path.
+For every window size in cfg.training["window_sizes"] a training matrix is built,
+split into train/validation, and a GridSearchCV over the polynomial degrees is
+fitted. The model with the lowest validation log loss is pickled (lzma-compressed)
+to cfg.training["output_path"].
 
 **Parameters:**
 
-- `cfg` (`Config`): experiment definition
+- `cfg` (`TrainingConfig`): experiment definition from training.toml
 
-## `models.window_model`
+### Module attributes
+
+- `MODEL_DIR = Path(__file__).parent`
+
+## `models.log_reg_window.window_model`
 
 ### `class WindowModel`
 
@@ -465,6 +321,169 @@ def predict_proba(X_data)
 ```
 
 ---
+## `utils.model_config`
+
+Argparse-based configuration for model scripts configuration in TOML. For training
+use TrainingParser, for inference use InferenceParser. Every part of TOML config
+is an attribute of the resulting config object. TOML sections not specified by
+`add_section` are ignored.
+
+### `class DefaultConfig`
+
+```python
+class DefaultConfig:
+    def __init__(general: dict, sections: dict[str, dict])
+```
+
+#### Attributes
+
+- `general = general`
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(general: dict, sections: dict[str, dict])
+```
+
+---
+### `class TrainingConfig(DefaultConfig)`
+
+```python
+class TrainingConfig(DefaultConfig):
+    def __init__(general: dict, sections: dict[str, dict])
+```
+
+#### Attributes
+
+- `training = sections.get(TRAINING_SECTION, {})`
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(general: dict, sections: dict[str, dict])
+```
+
+---
+### `class InferenceConfig(DefaultConfig)`
+
+```python
+class InferenceConfig(DefaultConfig):
+    def __init__(general: dict, sections: dict[str, dict])
+```
+
+#### Attributes
+
+- `inference = sections.get(INFERENCE_SECTION, {})`
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(general: dict, sections: dict[str, dict])
+```
+
+---
+### `class BaseParser(argparse.ArgumentParser)`
+
+```python
+class BaseParser(argparse.ArgumentParser):
+    def __init__(description: str, config_path: str | Path = 'config.toml', config_type=DefaultConfig)
+```
+
+Base parser with the arguments shared by training and inference.
+
+**Class-attributes:**
+
+config_sections (tuple[str, ...]): TOML sections of the config file that are
+    applied as argument defaults by parse(). Every section that is specified
+    but not present in the config file raises an Exception.
+
+#### Attributes
+
+- `config_type = config_type`
+
+- `config_sections = []`
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(description: str, config_path: str | Path = 'config.toml', config_type=DefaultConfig)
+```
+
+#### `def add_section`
+
+```python
+def add_section(name: str)
+```
+
+#### `def parse`
+
+```python
+def parse() -> ConfigT
+```
+
+Parses config TOML, sourcing path to TOML from CLI args.
+
+**Returns:**
+
+- `ConfigT`: tuple[argparse.Namespace, dict]: the parsed arguments and the raw TOML data
+  (empty dict if there is no config file). The raw dict holds the keys
+  that are not parser arguments, e.g. [grid] or [model] tables.
+
+---
+### `class TrainingParser(BaseParser)`
+
+```python
+class TrainingParser(BaseParser):
+    def __init__(description: str, config_path: Path | str = 'training.toml')
+```
+
+Parser for training scripts, includes all from BaseParser plus training.
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(description: str, config_path: Path | str = 'training.toml')
+```
+
+---
+### `class InferenceParser(BaseParser)`
+
+```python
+class InferenceParser(BaseParser):
+    def __init__(description: str, config_path: Path | str = 'inference.toml')
+```
+
+Parser for inference scripts, includes all from BaseParser plus inference.
+
+#### Methods
+
+#### `def __init__`
+
+```python
+def __init__(description: str, config_path: Path | str = 'inference.toml')
+```
+
+---
+### Module attributes
+
+- `GENERAL_SECTION = 'general'`
+
+- `TRAINING_SECTION = 'training'`
+
+- `INFERENCE_SECTION = 'inference'`
+
+- `ConfigT = TypeVar('ConfigT', bound=DefaultConfig)`
+
 ## `utils.protocols`
 
 ### `class Stringable(Protocol)`
