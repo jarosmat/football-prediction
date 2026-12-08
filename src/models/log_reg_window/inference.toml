@@ -1,0 +1,9 @@
+# Inference config of the log_reg_window model.
+
+[general]
+leagues = ["epl", "bundesliga", "laliga", "seriea", "ligue1"]
+
+
+[inference]
+model_path = "log_reg_window_trained.model"
+output_path = "predictions.csv"
