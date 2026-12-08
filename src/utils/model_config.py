@@ -8,6 +8,7 @@ is an attribute of the resulting config object. TOML sections not specified by
 import argparse
 import tomllib
 from pathlib import Path
+from typing import TypeVar
 
 GENERAL_SECTION = "general"
 TRAINING_SECTION = "training"
@@ -34,7 +35,7 @@ class InferenceConfig(DefaultConfig):
         sections.pop(INFERENCE_SECTION, None)
         super().__init__(general, sections)
 
-
+ConfigT = TypeVar("ConfigT", bound=DefaultConfig)
 class BaseParser(argparse.ArgumentParser):
     """
     Base parser with the arguments shared by training and inference.
@@ -56,7 +57,7 @@ class BaseParser(argparse.ArgumentParser):
     def add_section(self, name: str):
         self.config_sections.append(name)
 
-    def parse(self) -> DefaultConfig:
+    def parse(self) -> ConfigT:
         """
         Parses config TOML, sourcing path to TOML from CLI args.
 
