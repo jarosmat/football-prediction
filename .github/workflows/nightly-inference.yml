@@ -14,8 +14,6 @@ jobs:
     defaults:
       run:
         shell: devenv shell -- bash -e {0}
-    env:
-      PREDICTION_FILE: "predictions/$(date +%F).csv"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -37,17 +35,14 @@ jobs:
           API_NINJAS_KEY: ${{ secrets.APININJAS }}
           PYTHONPATH: src
         run: |
-          mkdir -p predictions
-          python src/models/inference_window_model.py \
-            --model log_reg_window_trained.model \
-            --output ${{ env.PREDICTION_FILE }}
+          python src/models/inference_window_model.py
 
       - name: Write predictions to docs
         env:
           API_NINJAS_KEY: ${{ secrets.APININJAS }}
           PYTHONPATH: src
         run: |
-          [ -f "${{ env.PREDICTION_FILE }}" ] && python write_pred.py --predictions "${{ env.PREDICTION_FILE }}" --dest docs/Predictions.md || echo "Could not find predictions file, skipping"
+          [ -f "predictions.csv" ] && python write_pred.py --predictions predictions.csv --dest docs/Predictions.md || echo "Could not find predictions file, skipping"
 
       - name: Upload predictions as run artifact
         uses: actions/upload-artifact@v4
