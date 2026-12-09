@@ -8,7 +8,7 @@ import os
 import sklearn
 
 from data_source.source_upcoming_matches import get_matches_played_today
-from utils.converters import teams
+from utils.converters import leagues, teams
 from datetime import date
 from utils.constants.general import MatchRes, convert_res_val_target, valid_match_res
 from utils.constants.data_frames import Column
@@ -102,13 +102,19 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
     if day not in dfs:
         dfs[day] = predictions.round(accuracy)
 
-    league = 'epl'
+    api_leagues = list(leagues.TO_FOOTBALL_DATA.keys())
 
     for d, frame in dfs.items():
-        if Column.RESULT not in frame.columns and d != day:
-            matches = get_matches_played_today(api_key, [league], date.fromisoformat(d))
-            results: dict[str, str] = {}
-            for match in matches[league]:
+        if d == day:
+            continue
+        if Column.RESULT in frame.columns:
+            missing = (frame[Column.RESULT] == "Unknown") | frame[Column.RESULT].isna()
+            if not missing.any():
+                continue
+        matches = get_matches_played_today(api_key, api_leagues, date.fromisoformat(d))
+        results: dict[str, str] = {}
+        for league_matches in matches.values():
+            for match in league_matches:
                 home_team = teams.to_football_data(match.get("home_team").get("name"))
                 try:
                     home_score = int(match.get("home_score"))
@@ -119,20 +125,18 @@ def update_predictions_md(path: Path, day: str, predictions: pd.DataFrame, accur
                         res = MatchRes.HWIN
                     else:
                         res = MatchRes.DRAW
-                except ValueError:
+                except (TypeError, ValueError):
                     results[home_team] = "Unknown"
                     continue
                 results[home_team] = res
 
-            col_vals = []
-            for home in frame[Column.HT]:
-                if home in results:
-                    col_vals.append(results[home])
-                else:
-                    col_vals.append("Unknown")
-
-            loc = len(frame.columns)
-            frame.insert(loc, Column.RESULT, col_vals)
+        if Column.RESULT in frame.columns:
+            mask = (frame[Column.RESULT] == "Unknown") | frame[Column.RESULT].isna()
+            frame.loc[mask, Column.RESULT] = [results.get(home, "Unknown")
+                                              for home in frame.loc[mask, Column.HT]]
+        else:
+            col_vals = [results.get(home, "Unknown") for home in frame[Column.HT]]
+            frame.insert(len(frame.columns), Column.RESULT, col_vals)
 
     pred_proba = []
     true = []
