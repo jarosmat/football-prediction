@@ -4,13 +4,19 @@ Automatically generated after inference run.
 
 Current log loss: 1.1028380763359302
 
-## 2026-12-07
+## 2026-12-09
 
 | Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 |  | Sevilla | Malaga | 0.57669509 | 0.27346398 | 0.14984093 | H |
-| 2026-12-07 |  | Venezia | Sassuolo | 0.57456903 | 0.20025274 | 0.22517824 | H |
-| 2026-12-07 |  | Fiorentina | Cagliari | 0.39847437 | 0.29494442 | 0.30658121 | H |
+| 2026-12-09 |  | Vallecano | Ath Bilbao | 0.44395424 | 0.26563382 | 0.29041193 | H |
+
+## 2026-12-07
+
+| Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 |  | Sevilla | Malaga | 0.57669509 | 0.27346398 | 0.14984093 | H | Unknown |
+| 2026-12-07 |  | Venezia | Sassuolo | 0.57456903 | 0.20025274 | 0.22517824 | H | Unknown |
+| 2026-12-07 |  | Fiorentina | Cagliari | 0.39847437 | 0.29494442 | 0.30658121 | H | Unknown |
 
 ## 2026-12-06
 
