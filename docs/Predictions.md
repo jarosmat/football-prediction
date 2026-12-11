@@ -4,11 +4,20 @@ Automatically generated after inference run.
 
 Current log loss: 1.1028380763359302
 
-## 2026-12-09
+## 2026-12-11
 
 | Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 |  | Vallecano | Ath Bilbao | 0.44395424 | 0.26563382 | 0.29041193 | H |
+| 2026-12-11 |  | Hamburg | Schalke 04 | 0.51607871 | 0.29354588 | 0.19037541 | H |
+| 2026-12-11 |  | Elche | Sevilla | 0.27640806 | 0.22226866 | 0.50132328 | A |
+| 2026-12-11 |  | Udinese | Frosinone | 0.42322615 | 0.2838171 | 0.29295675 | H |
+| 2026-12-11 |  | Auxerre | Toulouse | 0.33130599 | 0.23517425 | 0.43351976 | A |
+
+## 2026-12-09
+
+| Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 |  | Vallecano | Ath Bilbao | 0.44395424 | 0.26563382 | 0.29041193 | H | Unknown |
 
 ## 2026-12-07
 
