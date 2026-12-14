@@ -15,14 +15,25 @@ class MatchesIterator:
     Parameters:
         df (pd.DataFrame): match data, must contain the `columns` columns
         window (int): how many previous matches per team are kept in the window
-        reverse (bool): if True, iterate from the newest match backwards
+        reverse (bool): if True, iterate from the newest match backwards. The yielded samples are
+            the same as in forward mode (the window is still the previous matches in time), only
+            their order is reversed, i.e. `list(MatchesIterator(df, w, True))` equals
+            `list(reversed(list(MatchesIterator(df, w, False))))`
 
     Attributes:
         columns (list[Column]): columns read from the data frame
         window (int): window size, see Parameters
         df (pd.DataFrame): the data frame, sorted by date
         team_deque_dict (dict[str, deque[int]]): per-team deque with the last `window` results
-            (-1 = not enough previous matches, 0 = won, 1 = draw, 2 = lost)
+            (-1 = not enough previous matches, 0 = won, 1 = draw, 2 = lost), oldest first
+        earlier_results (dict[str, deque[int]]): reverse mode only, per-team deque with discovered
+            results older than the current window; refills `team_deque_dict` as matches are
+            processed. Each match's result is added once (when the scan passes its row) and
+            popped once (when the match itself is processed)
+        reverse (bool): iteration direction, see Parameters
+        update (int): index step per iteration (1 forward, -1 reverse)
+        i (int): index of the next match row in `df`
+        scan (int): reverse mode only, next row index the lazy scan reads (only moves downwards)
 
     Yields:
         (tuple[np.ndarray, np.float64 | int]): (X, y) where X is the concatenated home/away form
@@ -32,12 +43,12 @@ class MatchesIterator:
     def __init__(self, df: pd.DataFrame, window: int, reverse: bool = False):
         self.window = window
         self.df = df.sort_values(by=[Column.DATE]).reset_index(drop=True)
+        self.reverse = reverse
         self.team_deque_dict: dict[str, deque[int]] = dict()
-        self.update = 1
-        self.i = 0
-        if reverse:
-            self.update = -1
-            self.i = len(df) - 1
+        self.update = -1 if reverse else 1
+        self.i = len(self.df) - 1 if reverse else 0
+        self.scan = len(self.df) - 1
+        self.earlier_results: dict[str, deque[int]] = dict()
 
     def __iter__(self):
         return self
@@ -58,23 +69,68 @@ class MatchesIterator:
             div, date, ht, at, ftr = self.df[self.columns].iloc[self.i]
         ftr_e = MatchRes(ftr)
 
-        if ht not in self.team_deque_dict:
-            self.team_deque_dict[ht] = deque([-1 for _ in range(self.window)])
-        if at not in self.team_deque_dict:
-            self.team_deque_dict[at] = deque([-1 for _ in range(self.window)])
+        if self.reverse:
+            self.scan = min(self.scan, self.i + self.update)
+            for team in (ht, at):
+                d = self.team_deque_dict.setdefault(team, deque())
+                if d:
+                    d.pop()
+            self._fill_team_window(ht)
+            self._fill_team_window(at)
+        else:
+            if ht not in self.team_deque_dict:
+                self.team_deque_dict[ht] = deque([-1 for _ in range(self.window)])
+            if at not in self.team_deque_dict:
+                self.team_deque_dict[at] = deque([-1 for _ in range(self.window)])
 
         res_X = np.array(list(self.team_deque_dict[ht]) + list(self.team_deque_dict[at]))
         res_y = convert_res_val_target(ftr_e)
 
-        self.team_deque_dict[ht].popleft()
-        self.team_deque_dict[ht].append(convert_res_val(True, ftr_e))
-        self.team_deque_dict[at].popleft()
-        self.team_deque_dict[at].append(convert_res_val(False, ftr_e))
+        if not self.reverse:
+            self.team_deque_dict[ht].popleft()
+            self.team_deque_dict[ht].append(convert_res_val(True, ftr_e))
+            self.team_deque_dict[at].popleft()
+            self.team_deque_dict[at].append(convert_res_val(False, ftr_e))
 
         self.i += self.update
 
         return res_X, res_y
 
+    def _fill_team_window(self, team: str) -> None:
+        """
+        Ensures the window deque of `team` in `team_deque_dict` holds exactly `window` entries
+        for the current match, built lazily: first moves over results already discovered into
+        `earlier_results`, if that is not enough, scans further back through the data
+        frame, putting the result of every match encountered into the respective team's
+        window deque while it is shorter than `window`, and into `earlier_results` otherwise.
+        If the data frame is exhausted first, pads the window deque with -1
+        on the left. Same values as the forward deque would hold at that match.
+
+        Parameters:
+            team (str): team name
+        """
+        d = self.team_deque_dict.setdefault(team, deque())
+        e = self.earlier_results.setdefault(team, deque())
+        while len(d) < self.window:
+            if e:
+                d.appendleft(e.pop())
+            elif self.scan >= 0:
+                r = self.scan
+                self.scan -= 1
+                _, _, ht, at, ftr = self.df[self.columns].iloc[r]
+                if not valid_match_res(ftr):
+                    continue
+                ftr_e = MatchRes(ftr)
+                for t, res in ((ht, convert_res_val(True, ftr_e)), (at, convert_res_val(False, ftr_e))):
+                    w = self.team_deque_dict.setdefault(t, deque())
+                    if len(w) < self.window:
+                        w.appendleft(res)
+                    else:
+                        self.earlier_results.setdefault(t, deque()).appendleft(res)
+            else:
+                break
+        while len(d) < self.window:
+            d.appendleft(-1)
 
 def create_windows_train_data(leagues: list[str], seasons: list[int], window: int = 5) -> tuple[np.ndarray, np.ndarray]:
     """
