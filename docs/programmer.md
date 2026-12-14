@@ -105,7 +105,10 @@ Iterates over matches in date order, yielding the form window of both teams and 
 
 - `df` (`pd.DataFrame`): match data, must contain the `columns` columns
 - `window` (`int`): how many previous matches per team are kept in the window
-- `reverse` (`bool`): if True, iterate from the newest match backwards
+- `reverse` (`bool`): if True, iterate from the newest match backwards. The yielded samples are
+  the same as in forward mode (the window is still the previous matches in time), only
+  their order is reversed, i.e. `list(MatchesIterator(df, w, True))` equals
+  `list(reversed(list(MatchesIterator(df, w, False))))`
 
 **Attributes:**
 
@@ -113,7 +116,15 @@ Iterates over matches in date order, yielding the form window of both teams and 
 - `window` (`int`): window size, see Parameters
 - `df` (`pd.DataFrame`): the data frame, sorted by date
 - `team_deque_dict` (`dict[str, deque[int]]`): per-team deque with the last `window` results
-  (-1 = not enough previous matches, 0 = won, 1 = draw, 2 = lost)
+  (-1 = not enough previous matches, 0 = won, 1 = draw, 2 = lost), oldest first
+- `earlier_results` (`dict[str, deque[int]]`): reverse mode only, per-team deque with discovered
+  results older than the current window; refills `team_deque_dict` as matches are
+  processed. Each match's result is added once (when the scan passes its row) and
+  popped once (when the match itself is processed)
+- `reverse` (`bool`): iteration direction, see Parameters
+- `update` (`int`): index step per iteration (1 forward, -1 reverse)
+- `i` (`int`): index of the next match row in `df`
+- `scan` (`int`): reverse mode only, next row index the lazy scan reads (only moves downwards)
 
 **Yields:**
 
@@ -128,11 +139,17 @@ Iterates over matches in date order, yielding the form window of both teams and 
 
 - `df = df.sort_values(by=[Column.DATE]).reset_index(drop=True)`
 
+- `reverse = reverse`
+
 - `team_deque_dict: dict[str, deque[int]] = dict()`
 
-- `update = 1`
+- `update = -1 if reverse else 1`
 
-- `i = 0`
+- `i = len(self.df) - 1 if reverse else 0`
+
+- `scan = len(self.df) - 1`
+
+- `earlier_results: dict[str, deque[int]] = dict()`
 
 #### Methods
 
