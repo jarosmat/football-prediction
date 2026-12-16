@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-container:
-    environment: inference
+    environment: artifacts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -33,7 +33,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: devenv container copy shell
   build-docs:
-    environment: inference
+    environment: artifacts
     defaults:
       run:
         shell: devenv shell -- bash -e {0}
