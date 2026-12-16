@@ -15,7 +15,7 @@ from utils.model_config import InferenceConfig
 
 class StubPipeline:
     def predict(self, X):
-        return np.zeros(len(X), dtype=int)
+        return np.zeros((len(X),), dtype=int)
 
     def predict_proba(self, X):
         return np.tile(np.array([[0.5, 0.3, 0.2]]), (len(X), 1))
