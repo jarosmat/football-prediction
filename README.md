@@ -26,6 +26,7 @@ At the moment following dependencies are used:
     - `requests`
     - `griffe` - for building API docs from docstrings
     - `pyyaml` - for parsing YAML files
+    - `pytest` - for unittest
 
 # Documentation
 
