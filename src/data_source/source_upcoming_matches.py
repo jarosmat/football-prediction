@@ -57,7 +57,13 @@ def _team_name(team: dict[str, str] | Stringable) -> str:
     Returns:
         str: Either team name extracted from dictionary under key "name" or str representation of team parameter.
 
+    Raises:
+        KeyError: Team name not present in team dictionary
+            - raised when team is a dictionary and key `team` is not present in the dictionary
+
     """
+    if isinstance(team, dict) and "name" not in team:
+        raise KeyError("Team name not present in team dictionary")
     return team["name"] if isinstance(team, dict) else str(team)
 
 
