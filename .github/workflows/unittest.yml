@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, reopened, edited, synchronize ]
+  workflow_dispatch:
+
+
+jobs:
+  unittest:
+    environment: test
+    defaults:
+      run:
+        shell: devenv shell -- bash -e {0}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: football-prediction
+          authToken: ${{ secrets.CACHIX_TOKEN }}
+      - name: Install devenv.sh
+        run: nix profile add nixpkgs#devenv
+        shell: bash
+      - name: Run UnitTests
+        run: ./run_tests.sh
+
+
+
