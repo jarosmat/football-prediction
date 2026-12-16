@@ -10,9 +10,8 @@ from pathlib import Path
 
 import sklearn as sk
 
-from models.log_reg_window import create_train_data
+from models.log_reg_window import create_train_data, window_model
 import utils.converters.leagues as leagues
-import window_model
 from utils.model_config import TrainingParser, TrainingConfig
 
 MODEL_DIR = Path(__file__).parent

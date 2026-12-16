@@ -6,11 +6,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from models.log_reg_window import create_train_data
+from models.log_reg_window import create_train_data, window_model
 import data_source.source_upcoming_matches as upcoming
 import utils.converters.leagues as leagues
 import utils.converters.teams as teams
-import window_model
 from utils.constants.data_frames import Column
 from utils.constants.general import convert_target_res_val
 from utils.model_config import InferenceParser, InferenceConfig
