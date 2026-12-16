@@ -99,7 +99,7 @@ def download_data(leagues: list[str], seasons: list[int], columns: list[Column] 
         if np.all(present):
             res_pd = res_pd[columns]
         else:
-            fetch_data(leagues, seasons, file_path, columns + res_pd.columns, include_season)
+            fetch_data(leagues, seasons, file_path, list(columns) + list(res_pd.columns), include_season)
             res_pd = pd.read_csv(file_path, usecols=columns)
 
         return res_pd
