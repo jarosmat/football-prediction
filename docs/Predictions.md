@@ -2,19 +2,25 @@
 
 Automatically generated after inference run.
 
-Current log loss: 1.0463883051628462
+Current log loss: 1.0490440781779813
 
-## 2026-12-30
+## 2027-01-01
 
 | Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 |  | Fulham | Arsenal | 0.25551874 | 0.25226711 | 0.49221415 | A |
-| 2026-12-30 |  | Crystal Palace | Bournemouth | 0.55878195 | 0.26866353 | 0.17255452 | H |
-| 2026-12-30 |  | Coventry | Brentford | 0.30114707 | 0.27510487 | 0.42374806 | A |
-| 2026-12-30 |  | Newcastle | Nott'm Forest | 0.43952568 | 0.24145116 | 0.31902317 | H |
-| 2026-12-30 |  | Man United | Sunderland | 0.38394805 | 0.25287684 | 0.36317511 | H |
-| 2026-12-30 |  | Ipswich | Chelsea | 0.27827563 | 0.24646709 | 0.47525728 | A |
-| 2026-12-30 |  | Aston Villa | Liverpool | 0.49429189 | 0.24388548 | 0.26182264 | H |
+| 2027-01-01 |  | Leeds | Everton | 0.62679166 | 0.19679005 | 0.17641828 | H |
+
+## 2026-12-30
+
+| Date | Time | HomeTeam | AwayTeam | p_home | p_draw | p_away | predicted | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 |  | Fulham | Arsenal | 0.25551874 | 0.25226711 | 0.49221415 | A | A |
+| 2026-12-30 |  | Crystal Palace | Bournemouth | 0.55878195 | 0.26866353 | 0.17255452 | H | A |
+| 2026-12-30 |  | Coventry | Brentford | 0.30114707 | 0.27510487 | 0.42374806 | A | A |
+| 2026-12-30 |  | Newcastle | Nott'm Forest | 0.43952568 | 0.24145116 | 0.31902317 | H | D |
+| 2026-12-30 |  | Man United | Sunderland | 0.38394805 | 0.25287684 | 0.36317511 | H | H |
+| 2026-12-30 |  | Ipswich | Chelsea | 0.27827563 | 0.24646709 | 0.47525728 | A | A |
+| 2026-12-30 |  | Aston Villa | Liverpool | 0.49429189 | 0.24388548 | 0.26182264 | H | A |
 
 ## 2026-12-21
 
